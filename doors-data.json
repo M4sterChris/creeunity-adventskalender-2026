@@ -10,9 +10,9 @@
   "doors": [
     {
       "day": 1,
-      "title": "Funksignal und Codewahl",
+      "title": "Seltsame Funkgeräusche",
       "image": "./assets/released/2026/test-11/day-01-34f22ee337c7ef28.png",
-      "alt": "Rätselgrafik zu Funksignal und Codewahl",
+      "alt": "Rätselgrafik zu Seltsame Funkgeräusche",
       "text": "",
       "released": true,
       "audio": "./assets/released/2026/test-11/day-01-audio-510b473214b9bbc5.mp3",
@@ -23,9 +23,9 @@
     },
     {
       "day": 2,
-      "title": "Verknüpfte Packaufträge",
+      "title": "Weihnachtliche Packstation",
       "image": "./assets/released/2026/test-11/day-02-16e3f40657784172.png",
-      "alt": "Rätselgrafik zu Verknüpfte Packaufträge",
+      "alt": "Rätselgrafik zu Weihnachtliche Packstation",
       "text": "",
       "released": true,
       "puzzle": {
@@ -35,9 +35,9 @@
     },
     {
       "day": 3,
-      "title": "Der neue Tresorcode",
+      "title": "Tresor für das Keksrezept",
       "image": "./assets/released/2026/test-11/day-03-a329d3f581a56d2e.png",
-      "alt": "Rätselgrafik zu Der neue Tresorcode",
+      "alt": "Rätselgrafik zu Tresor für das Keksrezept",
       "text": "",
       "released": true,
       "puzzle": {
@@ -47,9 +47,9 @@
     },
     {
       "day": 4,
-      "title": "Fehler in der Pixelprüfung",
+      "title": "Mikrochip Chaos",
       "image": "./assets/released/2026/test-11/day-04-5522c2614242c468.png",
-      "alt": "Rätselgrafik zu Fehler in der Pixelprüfung",
+      "alt": "Rätselgrafik zu Mikrochip Chaos",
       "text": "",
       "released": true,
       "puzzle": {
@@ -59,9 +59,9 @@
     },
     {
       "day": 5,
-      "title": "Die Creeper-Sitzordnung",
+      "title": "LAN-Party",
       "image": "./assets/released/2026/test-11/day-05-fbdff81deb7bdb69.png",
-      "alt": "Rätselgrafik zu Die Creeper-Sitzordnung",
+      "alt": "Rätselgrafik zu LAN-Party",
       "text": "",
       "released": true,
       "puzzle": {
@@ -71,9 +71,9 @@
     },
     {
       "day": 6,
-      "title": "Keksgruppen im Backstream",
+      "title": "Special Stream #1",
       "image": "./assets/released/2026/test-11/day-06-3e79144a36a16762.png",
-      "alt": "Rätselgrafik zu Keksgruppen im Backstream",
+      "alt": "Rätselgrafik zu Special Stream #1",
       "text": "",
       "released": true,
       "puzzle": {
@@ -95,9 +95,9 @@
     },
     {
       "day": 8,
-      "title": "Die Lichtschablonen",
+      "title": "Lichterschablonen der Lichterketten",
       "image": "./assets/released/2026/test-11/day-08-7c5b30f7af09faca.png",
-      "alt": "Rätselgrafik zu Die Lichtschablonen",
+      "alt": "Rätselgrafik zu Lichterschablonen der Lichterketten",
       "text": "",
       "released": true,
       "puzzle": {
@@ -107,9 +107,9 @@
     },
     {
       "day": 9,
-      "title": "Der verschlüsselte Zahlenbrief",
+      "title": "Der verschlüsselte Wunschzettel",
       "image": "./assets/released/2026/test-11/day-09-a8008721d2137668.png",
-      "alt": "Rätselgrafik zu Der verschlüsselte Zahlenbrief",
+      "alt": "Rätselgrafik zu Der verschlüsselte Wunschzettel",
       "text": "",
       "released": true,
       "puzzle": {
@@ -131,9 +131,9 @@
     },
     {
       "day": 11,
-      "title": "Drei Aufträge, ein Vorrat",
+      "title": "In der Spielzeugherstellung",
       "image": "./assets/released/2026/test-11/day-11-a820bc04f43720eb.png",
-      "alt": "Rätselgrafik zu Drei Aufträge, ein Vorrat",
+      "alt": "Rätselgrafik zu In der Spielzeugherstellung",
       "text": "",
       "released": true,
       "puzzle": {
@@ -143,9 +143,9 @@
     },
     {
       "day": 12,
-      "title": "Vier Freunde, acht Aussagen",
+      "title": "Vier Freunde für alle Fälle",
       "image": "./assets/released/2026/test-11/day-12-f51b9abbd4ea1b18.png",
-      "alt": "Rätselgrafik zu Vier Freunde, acht Aussagen",
+      "alt": "Rätselgrafik zu Vier Freunde für alle Fälle",
       "text": "",
       "released": true,
       "puzzle": {
@@ -155,9 +155,9 @@
     },
     {
       "day": 13,
-      "title": "Der Code im Stream",
+      "title": "Special Stream #2",
       "image": "./assets/released/2026/test-11/day-13-dc4ae2714259eeca.png",
-      "alt": "Rätselgrafik zu Der Code im Stream",
+      "alt": "Rätselgrafik zu Special Stream #2",
       "text": "",
       "released": true,
       "puzzle": {
@@ -167,9 +167,9 @@
     },
     {
       "day": 14,
-      "title": "Das verkürzte Echo",
+      "title": "Echo Echo Echo...",
       "image": "./assets/released/2026/test-11/day-14-b1726ab4058b27b1.png",
-      "alt": "Rätselgrafik zu Das verkürzte Echo",
+      "alt": "Rätselgrafik zu Echo Echo Echo...",
       "text": "",
       "released": true,
       "audio": "./assets/released/2026/test-11/day-14-audio-bdc8499f40a5ad7f.mp3",
@@ -180,9 +180,9 @@
     },
     {
       "day": 15,
-      "title": "Der verlorene Filmschnitt",
+      "title": "Der verlorene Weihnachtsfilm",
       "image": "./assets/released/2026/test-11/day-15-11607a836227523b.png",
-      "alt": "Rätselgrafik zu Der verlorene Filmschnitt",
+      "alt": "Rätselgrafik zu Der verlorene Weihnachtsfilm",
       "text": "",
       "released": true,
       "puzzle": {
@@ -204,9 +204,9 @@
     },
     {
       "day": 17,
-      "title": "Spuren im Neuschnee",
+      "title": "Spuren im Schnee",
       "image": "./assets/released/2026/test-11/day-17-0348632b4d4dd173.png",
-      "alt": "Rätselgrafik zu Spuren im Neuschnee",
+      "alt": "Rätselgrafik zu Spuren im Schnee",
       "text": "",
       "released": true,
       "puzzle": {
@@ -228,9 +228,9 @@
     },
     {
       "day": 19,
-      "title": "Die gelöschte Übergabe",
+      "title": "Schlecht dokumentierte Übergabe",
       "image": "./assets/released/2026/test-11/day-19-6f528bfe4c05049f.png",
-      "alt": "Rätselgrafik zu Die gelöschte Übergabe",
+      "alt": "Rätselgrafik zu Schlecht dokumentierte Übergabe",
       "text": "",
       "released": true,
       "puzzle": {
@@ -240,9 +240,9 @@
     },
     {
       "day": 20,
-      "title": "Noch ein Code im Stream",
+      "title": "Special Stream #3",
       "image": "./assets/released/2026/test-11/day-20-91db9cd897d268ea.png",
-      "alt": "Rätselgrafik zu Noch ein Code im Stream",
+      "alt": "Rätselgrafik zu Special Stream #3",
       "text": "",
       "released": true,
       "puzzle": {
@@ -252,9 +252,9 @@
     },
     {
       "day": 21,
-      "title": "Das Klangschloss",
+      "title": "Mysteriöses Klangschloss",
       "image": "./assets/released/2026/test-11/day-21-65a9901406be1812.png",
-      "alt": "Rätselgrafik zu Das Klangschloss",
+      "alt": "Rätselgrafik zu Mysteriöses Klangschloss",
       "text": "",
       "released": true,
       "audio": "./assets/released/2026/test-11/day-21-audio-d8ecbdcdaa745bf1.mp3",
