@@ -265,11 +265,15 @@
     },
     {
       "day": 22,
-      "title": "Türchen 22 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Die verdrehten Paketkarten",
+      "image": "./assets/released/2026/test-11/day-22-45c14645a4d8be42.png",
+      "alt": "Rätselgrafik zu Die verdrehten Paketkarten",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 23,
