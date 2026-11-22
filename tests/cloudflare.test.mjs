@@ -127,6 +127,58 @@ test('Cloudflare manifest and all direct media routes keep future contents and s
   assert.equal((await f.call('/audio/future.mp3')).status, 200);
 });
 
+test('Switching from the November test to December hides prior rewards and blocks all premature media and answers', async t => {
+  const f = await fixture(t);
+  const { session } = await f.login();
+  await f.answer(session, '042');
+  await f.call('/api/opened/2026/1', { method: 'POST', body: {}, session });
+  f.config.releaseMonth = 12;
+  f.DB.db.prepare('UPDATE calendar_config SET json = ? WHERE id = 1').run(JSON.stringify(f.config));
+  const publicData = await (await f.call('/doors-data.json?preview=design&date=2026-12-24')).json();
+  assert.equal(publicData.releaseMonth, 12);
+  assert.equal(publicData.doors.filter(door => door.released).length, 0);
+  assert.doesNotMatch(JSON.stringify(publicData), /PRIVATE-REWARD|FUTURE-REWARD|FUTURE-TEXT|ready\.png|answerHash/);
+  const progress = await (await f.call('/api/puzzles', { session })).json();
+  assert.deepEqual(progress.puzzles, []);
+  assert.deepEqual(progress.opened, []);
+  for (const path of ['/images/ready.png', '/audio/ready.mp3', '/assets/released/2026/test-11/day-01-old.png', '/assets/released/2026/day-01-old.png', '/assets/released/unknown.png']) {
+    for (const method of ['GET', 'HEAD']) {
+      assert.equal((await f.call(path + '?preview=design&date=2026-12-24', { method, session, headers: { Range: 'bytes=0-10' } })).status, 404);
+    }
+  }
+  assert.equal((await f.answer(session, '042')).status, 404);
+  assert.equal(f.DB.db.prepare('SELECT COUNT(*) AS n FROM daily_attempts').get().n, 0);
+  assert.equal(f.DB.db.prepare('SELECT COUNT(*) AS n FROM solved').get().n, 1);
+  assert.equal((await (await f.call('/api/session', { session })).json()).user.authenticated, true);
+  f.clock.value = Date.parse('2026-11-30T22:59:59.999Z');
+  assert.equal((await f.call('/images/ready.png')).status, 404);
+  f.clock.value += 1;
+  assert.equal((await f.call('/images/ready.png')).status, 200);
+  const firstDay = await (await f.call('/doors-data.json')).json();
+  assert.equal(firstDay.doors.filter(door => door.released).length, 1);
+  assert.equal((await f.call('/images/future.png')).status, 404);
+  assert.equal((await f.call('/assets/released/2026/test-11/day-01-old.png')).status, 404);
+});
+
+test('An unrelated account cannot read another participant reward or progress', async t => {
+  const f = await fixture(t);
+  const { session } = await f.login();
+  await f.answer(session, '042');
+  await f.call('/api/opened/2026/1', { method: 'POST', body: {}, session });
+  const otherId = '987654321098765432';
+  const token = await new D1CalendarStore(f.DB).login({ id: otherId }, f.clock.value);
+  const otherSession = '__Host-creeunity_session=' + token;
+  const response = await f.call('/api/puzzles?discordId=123456789012345678', { session: otherSession });
+  assert.equal(response.status, 200);
+  const progress = await response.json();
+  assert.deepEqual(progress.opened, []);
+  assert.ok(progress.puzzles.every(puzzle => !puzzle.solved && !puzzle.fragment));
+  const exported = await (await f.call('/api/account/export?discordId=123456789012345678', { session: otherSession })).json();
+  assert.equal(exported.discordId, otherId);
+  assert.deepEqual(exported.opened, []);
+  for (const path of ['/api/puzzles', '/api/account/export']) assert.equal((await f.call(path)).status, 401);
+});
+
 test('Cloudflare OAuth states are bound, single-use; only Discord IDs persist', async t => {
   const f = await fixture(t);
   assert.equal((await f.call('/api/puzzles')).status, 401);

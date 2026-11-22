@@ -1,4 +1,4 @@
-import { validateConfig, isConfigDoorUnlocked, isDoorUnlocked } from '../../script.js';
+import { validateConfig, isConfigDoorUnlocked } from '../../script.js';
 import { selectReleasedContents } from '../../tools/released-calendar.mjs';
 import { discordAuthorization, discordIdentity } from '../discord.mjs';
 import { SESSION_MS, PARTICIPANT_DELETE_AT } from '../policy.mjs';
@@ -186,7 +186,12 @@ export function createWorker({ now = () => Date.now(), fetchDiscord = fetch } = 
         let allowed = PUBLIC_FILES.has(path);
         if (/^\/assets\/[a-zA-Z0-9_./-]+$/.test(path) && !path.split('/').some(part => part === '..' || part.startsWith('.'))) {
           const dated = /^\/assets\/released\/(\d{4})\/(?:test-(11)\/)?day-(\d{2})-/.exec(path);
-          allowed = !dated || isDoorUnlocked(Number(dated[3]), Number(dated[1]), new Date(time), Number(dated[2] || 12));
+          allowed = !path.startsWith('/assets/released/');
+          if (dated) {
+            const config = await readCalendar();
+            allowed = Number(dated[1]) === config.year && Number(dated[2] || 12) === (config.releaseMonth ?? 12)
+              && isConfigDoorUnlocked(Number(dated[3]), config, new Date(time));
+          }
         }
         if (/^\/(?:images|audio)\/[a-zA-Z0-9_./-]+$/.test(path) && !path.split('/').some(part => part === '..' || part.startsWith('.'))) {
           const config = await readCalendar();

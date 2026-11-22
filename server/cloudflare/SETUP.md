@@ -41,8 +41,10 @@ verwenden: Schema-Migrationen und Worker werden aktualisiert, die bestehende pri
 Kalenderkonfiguration und Teilnehmerfortschritte werden nicht neu geschrieben.
 
 Datumsfreigaben erfolgen automatisch anhand der Berliner Serverzeit, ohne tägliche
-Neuveröffentlichung. `releaseMonth: 11` ist der ausdrücklich genehmigte November-Test;
-`12` oder kein Feld aktiviert Dezember. Der Benutzereditor bleibt an das private
+Neuveröffentlichung. Der aktive Kalender ist auf Dezember 2026 (`releaseMonth: 12`)
+gestellt. Historische November-Testpfade bleiben auch nach ihrem ehemaligen
+Freigabedatum gesperrt, wenn der aktive Kalender auf Dezember steht. Ein November-Test
+(`releaseMonth: 11`) darf nur bewusst eingerichtet werden. Der Benutzereditor bleibt an das private
 GitHub-Repository gebunden. Ohne eingerichteten Deployment-Workflow werden seine
 Git-Änderungen erst nach erneutem Deployment auf Cloudflare wirksam.
 

@@ -4,7 +4,7 @@ import { resolve, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CalendarStore, SESSION_MS, PARTICIPANT_DELETE_AT } from './store.mjs';
 import { discordAuthorization, discordIdentity } from './discord.mjs';
-import { isDoorUnlocked, isConfigDoorUnlocked, validateConfig } from '../script.js';
+import { isConfigDoorUnlocked, validateConfig } from '../script.js';
 import { selectReleasedContents, localImagePath } from '../tools/publish-doors.mjs';
 import { privateAudioPath } from '../media.js';
 import { sendFile } from '../tools/send-file.mjs';
@@ -177,7 +177,11 @@ export async function createCalendarServer({
       if (PUBLIC_FILES.has(pathname.slice(1)) || pathname === '/') file = resolve(root, pathname === '/' ? 'index.html' : pathname.slice(1));
       else if (/^\/assets\/[a-zA-Z0-9_./-]+$/.test(pathname) && !pathname.split('/').includes('..')) {
         const dated = /^\/assets\/released\/(\d{4})\/(?:test-(11)\/)?day-(\d{2})-/.exec(pathname);
-        if (dated && !isDoorUnlocked(Number(dated[3]), Number(dated[1]), new Date(time), Number(dated[2] || 12))) fail(404, 'Nicht gefunden.');
+        if (pathname.startsWith('/assets/released/')) {
+          const config = await readCalendar();
+          if (!dated || Number(dated[1]) !== config.year || Number(dated[2] || 12) !== (config.releaseMonth ?? 12)
+            || !isConfigDoorUnlocked(Number(dated[3]), config, new Date(time))) fail(404, 'Nicht gefunden.');
+        }
         file = resolve(root, `.${pathname}`);
         allowedRoot = resolve(root, 'assets');
       } else if (/^\/images\/[a-zA-Z0-9_./-]+$/.test(pathname) && !pathname.split('/').includes('..')) {
