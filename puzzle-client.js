@@ -26,10 +26,25 @@ export class CalendarAPI {
 
 export function attemptMessage(status, now = Date.now()) {
   if (!status) return '';
+  const maximum = status.maxAttempts || 5;
+  const refreshed = status.resetAt && status.resetAt <= now;
   if (status.lockedUntil > now) {
     const seconds = Math.ceil((status.lockedUntil - now) / 1000);
-    return `Noch ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} Minuten Pause für dieses Türchen. Danach hast du wieder 10 Versuche.`;
+    const countdown = `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    return `Alle ${maximum} Fehlversuche für heute verbraucht. Neue Versuche um 00:00 Uhr Berliner Zeit (in ${countdown}).`;
   }
-  const remaining = status.lockedUntil ? 10 : status.remainingAttempts;
-  return `Noch ${remaining} von 10 Versuchen. Nach 10 Fehlversuchen pausiert dieses Türchen für 15 Minuten.`;
+  const remaining = refreshed ? maximum : status.remainingAttempts;
+  return `Heute noch ${remaining} von ${maximum} Fehlversuchen – gemeinsam für alle Türchen. Richtige Antworten zählen nicht.`;
+}
+
+/** Reflect an answer's account-wide budget on every door without changing solutions. */
+export function shareDailyAttemptStatus(statuses, result) {
+  const next = {};
+  for (const [day, status] of Object.entries(statuses)) {
+    next[day] = { ...status, remainingAttempts: result.remainingAttempts, maxAttempts: result.maxAttempts,
+      attemptScope: result.attemptScope, resetAt: result.resetAt, serverNow: result.serverNow,
+      lockedUntil: !status.solved && result.remainingAttempts === 0 ? result.resetAt : 0 };
+  }
+  next[result.day] = result;
+  return next;
 }

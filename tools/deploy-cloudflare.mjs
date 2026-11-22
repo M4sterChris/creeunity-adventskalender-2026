@@ -29,7 +29,7 @@ try {
     await writeFile(secretsFile, JSON.stringify({ DISCORD_CLIENT_ID: id, DISCORD_CLIENT_SECRET: secret }), { mode: 0o600 });
   }
   await run(['d1', 'migrations', 'apply', 'DB', '--remote', '--config', build.config]);
-  await run(['d1', 'execute', 'DB', '--remote', '--config', build.config, '--file', build.seed]);
+  if (!process.argv.includes('--code-only')) await run(['d1', 'execute', 'DB', '--remote', '--config', build.config, '--file', build.seed]);
   await run(['deploy', '--config', build.config, '--keep-vars', ...(secretsFile ? ['--secrets-file', secretsFile] : [])]);
   const response = await fetch(new URL('/healthz', settings.origin));
   const status = await response.json();

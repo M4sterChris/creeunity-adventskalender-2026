@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createWorker } from '../server/cloudflare/worker.mjs';
 import { D1CalendarStore } from '../server/cloudflare/store.mjs';
 import { rangedAsset } from '../server/cloudflare/range.mjs';
-import { LOCK_MS, SESSION_MS, PARTICIPANT_DELETE_AT } from '../server/policy.mjs';
+import { SESSION_MS, PARTICIPANT_DELETE_AT, dailyAttemptWindow } from '../server/policy.mjs';
 import { hostedCalendarLocation, removeLegacyCalendarProgress } from '../script.js';
 
 // D1-shaped real SQLite adapter. The same SQL is additionally exercised by
@@ -61,6 +61,7 @@ async function fixture(t) {
   const DB = new LocalD1();
   DB.db.exec(await readFile(new URL('../server/cloudflare/migrations/0001_calendar.sql', import.meta.url), 'utf8'));
   DB.db.exec(await readFile(new URL('../server/cloudflare/migrations/0002_asset_sizes.sql', import.meta.url), 'utf8'));
+  DB.db.exec(await readFile(new URL('../server/cloudflare/migrations/0003_daily_attempts.sql', import.meta.url), 'utf8'));
   const config = JSON.parse(await readFile(new URL('../examples/doors-data.example.json', import.meta.url), 'utf8'));
   config.releaseMonth = 11;
   config.doors[0].image = './images/ready.png';
@@ -144,23 +145,24 @@ test('Cloudflare atomic attempts hold under concurrent requests and across sessi
   const a = await f.login();
   const b = await f.login();
   assert.equal((await f.answer(a.session, 'not-a-number')).status, 422);
-  assert.equal(f.DB.db.prepare('SELECT COUNT(*) AS n FROM attempts').get().n, 0);
-  const results = await Promise.all(Array.from({ length: 24 }, (_, index) => f.answer(index % 2 ? a.session : b.session, '111')));
-  assert.equal(results.filter(response => response.status === 200).length, 9);
-  assert.equal(results.filter(response => response.status === 429).length, 15);
-  const row = f.DB.db.prepare('SELECT * FROM attempts').get();
-  assert.equal(row.failed, 10);
-  assert.equal(row.locked_until, f.clock.value + LOCK_MS);
+  assert.equal(f.DB.db.prepare('SELECT COUNT(*) AS n FROM daily_attempts').get().n, 0);
+  const results = await Promise.all(Array.from({ length: 24 }, (_, index) => f.answer(index % 2 ? a.session : b.session, '111', index % 2 ? 1 : 2)));
+  assert.equal(results.filter(response => response.status === 200).length, 4);
+  assert.equal(results.filter(response => response.status === 429).length, 20);
+  const row = f.DB.db.prepare('SELECT * FROM daily_attempts').get();
+  assert.equal(row.failed, 5);
+  assert.equal(row.date_key, '2026-11-19');
   assert.equal((await f.answer(a.session, '042')).status, 429);
-  assert.equal((await f.answer(b.session, 'SCHNEE', 2)).status, 200);
+  assert.equal((await f.answer(b.session, 'SCHNEE', 2)).status, 429);
   await f.call('/api/opened/2026/reset', { method: 'POST', body: { confirm: true }, session: a.session });
   assert.equal((await f.answer(a.session, '042')).status, 429);
-  f.clock.value += LOCK_MS;
+  f.clock.value = dailyAttemptWindow(f.clock.value).resetAt;
   const wrong = await (await f.answer(a.session, '111')).json();
-  assert.equal(wrong.remainingAttempts, 9);
+  assert.equal(wrong.remainingAttempts, 4);
   const solved = await (await f.answer(b.session, '42')).json();
   assert.equal(solved.correct, true);
   assert.equal(solved.fragment, 'PRIVATE-REWARD');
+  assert.equal(solved.remainingAttempts, 4);
   const states = await (await f.call('/api/puzzles', { session: a.session })).json();
   assert.equal(states.puzzles.find(door => door.day === 1).fragment, 'PRIVATE-REWARD');
 });
@@ -177,7 +179,7 @@ test('Cloudflare progress sync, CSRF protection, export and atomic account delet
   assert.equal(exported.discordId, '123456789012345678');
   assert.deepEqual(exported.opened, [{ year: 2026, day: 1 }]);
   assert.equal((await f.call('/api/account/delete', { method: 'POST', body: { confirm: true }, session: b.session })).status, 200);
-  for (const table of ['users', 'sessions', 'attempts', 'solved', 'opened']) assert.equal(f.DB.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
+  for (const table of ['users', 'sessions', 'attempts', 'daily_attempts', 'solved', 'opened']) assert.equal(f.DB.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
   assert.equal((await f.answer(a.session, '042')).status, 401);
 });
 
@@ -187,7 +189,7 @@ test('Cloudflare scheduled and request-time deletion enforce the fixed February 
   await f.answer(session, '042');
   f.clock.value = PARTICIPANT_DELETE_AT;
   await f.worker.scheduled({}, f.env);
-  for (const table of ['users', 'sessions', 'oauth_states', 'attempts', 'solved', 'opened']) assert.equal(f.DB.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
+  for (const table of ['users', 'sessions', 'oauth_states', 'attempts', 'daily_attempts', 'solved', 'opened']) assert.equal(f.DB.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
   assert.equal((await f.answer(session, '042')).status, 410);
   assert.equal((await (await f.call('/api/session')).json()).closed, true);
   assert.equal((await f.call('/api/auth/discord')).status, 410);

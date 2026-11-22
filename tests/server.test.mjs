@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { once } from 'node:events';
 import { createCalendarServer } from '../server/app.mjs';
-import { LOCK_MS, SESSION_MS, PARTICIPANT_DELETE_AT, CalendarStore } from '../server/store.mjs';
+import { SESSION_MS, PARTICIPANT_DELETE_AT, CalendarStore, dailyAttemptWindow } from '../server/store.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { CalendarAPI, attemptMessage } from '../puzzle-client.js';
 
@@ -83,42 +83,66 @@ async function fixture(t, { publicOrigin = ORIGIN } = {}) {
 }
 const answer = (f, cookie, value = '100', day = 1) => f.post(`/api/puzzles/2026/${day}/answer`, { answer: value }, cookie);
 
-test('10 Fehlversuche sperren exakt 15 Minuten, ohne Verlängerung durch weitere Eingaben', async t => {
+test('Fünf gemeinsame Fehlversuche sperren bis exakt Mitternacht Berlin', async t => {
   const f = await fixture(t); const cookie = await f.login();
-  for (let index = 1; index <= 9; index++) {
+  for (let index = 1; index <= 4; index++) {
     const response = await answer(f, cookie);
     assert.equal(response.status, 200);
     const result = await response.json();
-    assert.equal(result.remainingAttempts, 10 - index);
+    assert.equal(result.remainingAttempts, 5 - index);
     assert.equal(result.lockedUntil, 0);
     assert.equal(result.fragment, undefined);
   }
-  const tenth = await answer(f, cookie);
-  assert.equal(tenth.status, 429); assert.equal(tenth.headers.get('retry-after'), '900');
-  const locked = await tenth.json();
-  assert.equal(locked.lockedUntil, f.clock.value + LOCK_MS);
+  const fifth = await answer(f, cookie);
+  const resetAt = Date.parse('2026-12-02T23:00:00Z');
+  assert.equal(fifth.status, 429); assert.equal(fifth.headers.get('retry-after'), '39600');
+  const locked = await fifth.json();
+  assert.equal(locked.lockedUntil, resetAt);
   assert.equal(locked.remainingAttempts, 0);
-  f.clock.value += LOCK_MS - 1;
+  f.clock.value = resetAt - 1;
   const tooEarly = await answer(f, cookie, '042');
   assert.equal(tooEarly.status, 429);
   assert.equal((await tooEarly.json()).lockedUntil, locked.lockedUntil);
   f.clock.value++;
   const statuses = await (await f.get('/api/puzzles', cookie)).json();
-  assert.equal(statuses.puzzles[0].remainingAttempts, 10);
+  assert.equal(statuses.puzzles[0].remainingAttempts, 5);
   const newWrong = await (await answer(f, cookie)).json();
-  assert.equal(newWrong.remainingAttempts, 9); assert.equal(newWrong.lockedUntil, 0);
+  assert.equal(newWrong.remainingAttempts, 4); assert.equal(newWrong.lockedUntil, 0);
   const correct = await (await answer(f, cookie, '42')).json();
   assert.equal(correct.correct, true); assert.equal(correct.fragment, 'GEHEIME-BELOHNUNG');
+  assert.equal(correct.remainingAttempts, 4);
 });
 
-test('Andere Türchen und andere Discord-Konten haben eigene Versuche', async t => {
+test('Türchen teilen sich die fünf Fehlversuche; andere Discord-Konten bleiben unabhängig', async t => {
   const f = await fixture(t); const first = await f.login();
-  for (let i = 0; i < 10; i++) await answer(f, first);
+  for (let i = 0; i < 5; i++) await answer(f, first, '100', i % 2 ? 2 : 1);
   const otherDay = await (await answer(f, first, ' cree per ', 2)).json();
-  assert.equal(otherDay.correct, true); assert.equal(otherDay.fragment, 'CREEPER');
+  assert.equal(otherDay.correct, false); assert.equal(otherDay.fragment, undefined);
+  assert.equal(otherDay.remainingAttempts, 0);
   const second = await f.login('999999999999999999');
   const otherAccount = await (await answer(f, second)).json();
-  assert.equal(otherAccount.remainingAttempts, 9);
+  assert.equal(otherAccount.remainingAttempts, 4);
+});
+
+test('Richtige und bereits gelöste Antworten verbrauchen nichts und füllen keine Versuche auf', async t => {
+  const f = await fixture(t); const cookie = await f.login();
+  await answer(f, cookie);
+  await answer(f, cookie);
+  const correct = await (await answer(f, cookie, 'CREEPER', 2)).json();
+  assert.equal(correct.correct, true); assert.equal(correct.remainingAttempts, 3);
+  const wrong = await (await answer(f, cookie)).json();
+  assert.equal(wrong.remainingAttempts, 2);
+  const alreadySolved = await (await answer(f, cookie, 'falsch', 2)).json();
+  assert.equal(alreadySolved.correct, true); assert.equal(alreadySolved.remainingAttempts, 2);
+});
+
+test('Ein geändertes Kalenderjahr setzt das gemeinsame Tagesbudget nicht zurück', async t => {
+  const f = await fixture(t); const cookie = await f.login();
+  await answer(f, cookie);
+  f.config.year = 2025;
+  await writeFile(f.configFile, JSON.stringify(f.config));
+  const response = await f.post('/api/puzzles/2025/2/answer', { answer: 'falsch' }, cookie);
+  assert.equal((await response.json()).remainingAttempts, 3);
 });
 test('Audio-Player kann freigegebene Dateien vorspulen; zukünftiges Audio bleibt auch bei Range-Anfragen gesperrt',async t=>{
   const f=await fixture(t);
@@ -153,7 +177,7 @@ test('Server respektiert November-Test bei Medien, Öffnungen und Codeprüfung o
 
 test('Logout, neue Sitzung, anderer Browser und Serverneustart setzen Sperren nicht zurück', async t => {
   const f = await fixture(t); const cookie = await f.login();
-  for (let i = 0; i < 10; i++) await answer(f, cookie);
+  for (let i = 0; i < 5; i++) await answer(f, cookie);
   await f.post('/api/logout', {}, cookie);
   assert.equal((await answer(f, cookie)).status, 401);
   const secondSession = await f.login();
@@ -164,13 +188,13 @@ test('Logout, neue Sitzung, anderer Browser und Serverneustart setzen Sperren ni
   assert.equal((await answer(f, anotherBrowser, '042')).status, 429);
 });
 
-test('Parallele Anfragen können weder mehr als zehn Versuche erhalten noch die Sperre verlängern', async t => {
+test('Parallele Eingaben über mehrere Türchen bleiben bei insgesamt fünf Fehlversuchen', async t => {
   const f = await fixture(t); const cookie = await f.login();
-  const responses = await Promise.all(Array.from({ length: 25 }, () => answer(f, cookie)));
-  assert.equal(responses.filter(response => response.status === 200).length, 9);
+  const responses = await Promise.all(Array.from({ length: 25 }, (_, index) => answer(f, cookie, '100', index % 2 ? 2 : 1)));
+  assert.equal(responses.filter(response => response.status === 200).length, 4);
   const locked = await Promise.all(responses.filter(response => response.status === 429).map(response => response.json()));
-  assert.equal(locked.length, 16);
-  assert.ok(locked.every(result => result.lockedUntil === f.clock.value + LOCK_MS && result.remainingAttempts === 0));
+  assert.equal(locked.length, 21);
+  assert.ok(locked.every(result => result.lockedUntil === dailyAttemptWindow(f.clock.value).resetAt && result.remainingAttempts === 0));
 });
 
 test('Leere/ungültige Eingaben, CSRF, fehlende Anmeldung und technische Fehler verbrauchen keine Versuche', async t => {
@@ -183,7 +207,7 @@ test('Leere/ungültige Eingaben, CSRF, fehlende Anmeldung und technische Fehler 
   await writeFile(f.configFile, 'unvollständige Datei');
   assert.equal((await answer(f, cookie)).status, 503);
   await writeFile(f.configFile, source);
-  assert.equal((await (await f.get('/api/puzzles', cookie)).json()).puzzles[0].remainingAttempts, 10);
+  assert.equal((await (await f.get('/api/puzzles', cookie)).json()).puzzles[0].remainingAttempts, 5);
 });
 
 test('Zukünftige Tage, fremde Jahre, Lösungen und Prüfwerte bleiben serverseitig geschützt', async t => {
@@ -313,7 +337,7 @@ test('Am 1. Februar 2027 Berliner Zeit werden Teilnehmerdaten gelöscht und kein
   assert.equal((await f.get('/api/account/export', cookie)).status, 401);
   const db = new DatabaseSync(resolve(f.dataDir, 'calendar.sqlite'), { readOnly: true });
   try {
-    for (const table of ['users','sessions','oauth_states','attempts','solved','opened']) assert.equal(db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get().count, 0, table);
+    for (const table of ['users','sessions','oauth_states','attempts','daily_attempts','solved','opened']) assert.equal(db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get().count, 0, table);
   } finally { db.close(); }
   await f.restart();
   assert.equal((await f.get('/api/auth/discord')).status, 410);
@@ -334,9 +358,9 @@ test('Eine alte lokale Datenbank verliert die Namensspalte und erhält die beste
 });
 
 test('Client zeigt Restversuche und einen nicht negativen Countdown an', () => {
-  assert.match(attemptMessage({ remainingAttempts: 9, lockedUntil: 0 }, 1000), /9 von 10/);
-  assert.match(attemptMessage({ remainingAttempts: 0, lockedUntil: 901000 }, 1000), /15:00/);
-  assert.match(attemptMessage({ remainingAttempts: 0, lockedUntil: 901000 }, 901000), /10 von 10/);
+  assert.match(attemptMessage({ remainingAttempts: 4, lockedUntil: 0 }, 1000), /4 von 5/);
+  assert.match(attemptMessage({ remainingAttempts: 0, lockedUntil: 901000, resetAt: 901000 }, 1000), /00:00 Uhr Berliner Zeit.*0:15:00/);
+  assert.match(attemptMessage({ remainingAttempts: 0, lockedUntil: 901000, resetAt: 901000 }, 901000), /5 von 5/);
 });
 
 test('Geöffnete Türchen bleiben in neuer Sitzung und nach Serverneustart erhalten', async t => {
@@ -366,7 +390,7 @@ test('Zurücksetzen von Öffnungen betrifft nur das eigene Konto und erhält Lö
   await f.post('/api/opened/2026/1', { userId:'999999999999999999' }, first);
   await f.post('/api/opened/2026/2', {}, second);
   await answer(f, first, 'CREEPER', 2);
-  for (let i=0; i<10; i++) await answer(f, first);
+  for (let i=0; i<5; i++) await answer(f, first);
   assert.equal((await f.post('/api/opened/2026/reset', {}, first)).status, 400);
   assert.equal((await f.post('/api/opened/2026/reset', {confirm:true}, first, 'https://fremd.example')).status, 403);
   assert.deepEqual((await (await f.get('/api/puzzles', first)).json()).opened, [1]);

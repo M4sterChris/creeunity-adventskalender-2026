@@ -5,7 +5,7 @@
 import { GitHubEditor, detectImage, privateImagePath } from './github-editor.js';
 import { renderFormattedText, formatSelection } from './text-format.js';
 import { validatePuzzle, puzzleIdentity, checkPuzzleAnswer } from './puzzles.js';
-import { CalendarAPI, attemptMessage } from './puzzle-client.js';
+import { CalendarAPI, attemptMessage, shareDailyAttemptStatus } from './puzzle-client.js';
 import { safeAudioUrl, audioMime, privateAudioPath, detectAudio, MAX_AUDIO_SIZE } from './media.js';
 
 const BERLIN = new Intl.DateTimeFormat('en-GB', {
@@ -239,7 +239,7 @@ function initialize() {
       participant.user = null;
       readGuestOpened();
       renderParticipant(); renderCalendar(); renderActivePuzzle();
-      toast('Abgemeldet. Deine Sammlung und laufende Rätselpausen bleiben in deinem Konto erhalten.');
+      toast('Abgemeldet. Deine Sammlung und dein Tageslimit bleiben in deinem Konto erhalten.');
     } catch { toast('Abmelden ist gerade nicht möglich. Bitte versuche es erneut.'); }
     finally { $('participant-logout').disabled = false; }
   });
@@ -693,10 +693,10 @@ function initialize() {
       const result = preview ? await checkPuzzleAnswer(door.puzzle, $('puzzle-answer').value, year, day)
         : await participantAPI.answer(year, day, $('puzzle-answer').value);
       if (participantRequest !== answerRequest || state.config.year !== year || state.preview !== preview || puzzleIdentity(state.config.doors.find(item => item.day === day)?.puzzle) !== identity) return;
-      if (!preview) { serverStatuses[day] = result; syncServerClock(result.serverNow); }
+      if (!preview) { serverStatuses = shareDailyAttemptStatus(serverStatuses, result); syncServerClock(result.serverNow); }
       if (!result.correct) {
         if (state.activeDay === day) {
-          $('puzzle-feedback').textContent = result.lockedUntil ? '10 Fehlversuche erreicht. Bitte warte, bis die Rätselpause vorbei ist.' : 'Noch nicht ganz – versuch es noch einmal.';
+          $('puzzle-feedback').textContent = result.lockedUntil ? 'Die 5 Fehlversuche für heute sind verbraucht. Weitere Codeeingaben sind ab 00:00 Uhr Berliner Zeit möglich.' : 'Noch nicht ganz – versuch es noch einmal.';
           $('puzzle-answer').setAttribute('aria-invalid', 'true');
         }
         return;
@@ -812,14 +812,14 @@ function initialize() {
     });
   });
   $('info-button').addEventListener('click', () => {
-    $('storage-note').textContent = participant.user ? 'Geöffnete Türchen, Sammlung und Rätselpausen sind mit deinem Discord-Konto gespeichert. Zurücksetzen entfernt nur die geöffneten Türchen, auf allen Geräten.' : 'Ohne Anmeldung wird kein Fortschritt gespeichert. Melde dich mit Discord an, um deine Sammlung auf allen Geräten zu behalten.';
+    $('storage-note').textContent = participant.user ? 'Geöffnete Türchen, Sammlung und Tageszähler sind mit deinem Discord-Konto gespeichert. Zurücksetzen entfernt nur die geöffneten Türchen, auf allen Geräten.' : 'Ohne Anmeldung wird kein Fortschritt gespeichert. Melde dich mit Discord an, um deine Sammlung auf allen Geräten zu behalten.';
     $('info-modal').showModal();
   });
   $('reset-progress').addEventListener('click', async () => {
     if (!state.config || !participant.user || state.preview) return;
     if (!resetArmed) {
       resetArmed = true; $('reset-progress').textContent = 'Wirklich zurücksetzen? Erneut klicken';
-      $('storage-note').textContent = 'Das setzt die geöffneten Türchen in deinem Konto auf allen Geräten zurück. Gelöste Rätsel und Pausen bleiben erhalten.';
+      $('storage-note').textContent = 'Das setzt die geöffneten Türchen in deinem Konto auf allen Geräten zurück. Gelöste Rätsel und Tageszähler bleiben erhalten.';
       return;
     }
     const account = accountEpoch;
@@ -836,7 +836,7 @@ function initialize() {
       }
       state.opened.clear();
       renderCalendar();
-      $('storage-note').textContent = 'Geöffnete Türchen wurden im Konto auf allen Geräten zurückgesetzt. Deine Sammlung und Rätselpausen bleiben erhalten.';
+      $('storage-note').textContent = 'Geöffnete Türchen wurden im Konto auf allen Geräten zurückgesetzt. Deine Sammlung und Tageszähler bleiben erhalten.';
     } catch { $('storage-note').textContent = 'Zurücksetzen ist gerade nicht möglich. Bitte versuche es erneut.'; }
     finally {
       --openedWrites; resetArmed = false; $('reset-progress').disabled = !participant.user || state.preview;

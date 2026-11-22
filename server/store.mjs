@@ -2,12 +2,12 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { normalizePuzzleAnswer, puzzleIdentity } from '../puzzles.js';
 
-import { MAX_ATTEMPTS, LOCK_MS, SESSION_MS, PARTICIPANT_DELETE_AT } from './policy.mjs';
-export { MAX_ATTEMPTS, LOCK_MS, SESSION_MS, PARTICIPANT_DELETE_AT } from './policy.mjs';
+import { MAX_ATTEMPTS, SESSION_MS, PARTICIPANT_DELETE_AT, dailyAttemptWindow } from './policy.mjs';
+export { MAX_ATTEMPTS, SESSION_MS, PARTICIPANT_DELETE_AT, dailyAttemptWindow } from './policy.mjs';
 export const digest = value => createHash('sha256').update(value).digest('hex');
 export const newToken = () => randomBytes(32).toString('base64url');
 
-// SQLite transactions bind limits to the Discord account, year and day. There
+// SQLite transactions bind limits to the Discord account and Berlin date. There
 // is deliberately no browser-provided counter, reset endpoint or device ID.
 export class CalendarStore {
   constructor(file, { deleteAt = PARTICIPANT_DELETE_AT } = {}) {
@@ -21,12 +21,18 @@ export class CalendarStore {
         user_id TEXT NOT NULL REFERENCES users(id), year INTEGER NOT NULL, day INTEGER NOT NULL,
         failed INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY(user_id, year, day));
+      CREATE TABLE IF NOT EXISTS daily_attempts (
+        user_id TEXT NOT NULL REFERENCES users(id), date_key TEXT NOT NULL,
+        failed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_id, date_key));
+      CREATE INDEX IF NOT EXISTS daily_attempts_date ON daily_attempts(date_key);
       CREATE TABLE IF NOT EXISTS solved (
         user_id TEXT NOT NULL REFERENCES users(id), year INTEGER NOT NULL, day INTEGER NOT NULL,
         identity TEXT NOT NULL, PRIMARY KEY(user_id, year, day));
       CREATE TABLE IF NOT EXISTS opened (
         user_id TEXT NOT NULL REFERENCES users(id), year INTEGER NOT NULL, day INTEGER NOT NULL,
         PRIMARY KEY(user_id, year, day));`);
+    // The superseded per-door counters cannot be mapped to a civil date.
+    this.db.exec('DELETE FROM attempts');
     // Remove display names from databases created by the earlier local version.
     if (this.db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'name')) {
       this.db.exec('ALTER TABLE users DROP COLUMN name');
@@ -37,18 +43,19 @@ export class CalendarStore {
   compact() { this.db.exec('PRAGMA wal_checkpoint(TRUNCATE); VACUUM; PRAGMA wal_checkpoint(TRUNCATE);'); }
   cleanup(now) {
     if (now >= this.deleteAt) {
-      const hasData = ['users','sessions','oauth_states','attempts','solved','opened'].some(table => this.db.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get());
+      const hasData = ['users','sessions','oauth_states','attempts','daily_attempts','solved','opened'].some(table => this.db.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get());
       if (hasData) { this.purge(); return true; }
     } else {
       this.db.prepare('DELETE FROM sessions WHERE expires <= ?').run(now);
       this.db.prepare('DELETE FROM oauth_states WHERE expires <= ?').run(now);
+      this.db.prepare('DELETE FROM daily_attempts WHERE date_key < ?').run(dailyAttemptWindow(now).dateKey);
     }
     return false;
   }
   purge() {
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      this.db.exec('DELETE FROM sessions; DELETE FROM oauth_states; DELETE FROM attempts; DELETE FROM solved; DELETE FROM opened; DELETE FROM users; COMMIT;');
+      this.db.exec('DELETE FROM sessions; DELETE FROM oauth_states; DELETE FROM attempts; DELETE FROM daily_attempts; DELETE FROM solved; DELETE FROM opened; DELETE FROM users; COMMIT;');
     } catch (error) { this.db.exec('ROLLBACK'); throw error; }
     this.compact();
   }
@@ -57,14 +64,14 @@ export class CalendarStore {
       discordId: userId, deleteAt: new Date(this.deleteAt).toISOString(),
       opened: this.db.prepare('SELECT year, day FROM opened WHERE user_id = ? ORDER BY year, day').all(userId),
       solved: this.db.prepare('SELECT year, day FROM solved WHERE user_id = ? ORDER BY year, day').all(userId),
-      attempts: this.db.prepare('SELECT year, day, failed AS failedAttempts, locked_until AS lockedUntil FROM attempts WHERE user_id = ? ORDER BY year, day').all(userId),
+      attempts: this.db.prepare('SELECT date_key AS date, failed AS failedAttempts FROM daily_attempts WHERE user_id = ? ORDER BY date_key').all(userId),
       sessionExpiresAt: this.db.prepare('SELECT expires FROM sessions WHERE user_id = ? ORDER BY expires').all(userId).map(row => row.expires),
     };
   }
   deleteAccount(userId) {
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      for (const table of ['sessions','attempts','solved','opened']) this.db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
+      for (const table of ['sessions','attempts','daily_attempts','solved','opened']) this.db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
       this.db.prepare('DELETE FROM users WHERE id = ?').run(userId);
       this.db.exec('COMMIT');
     } catch (error) { this.db.exec('ROLLBACK'); throw error; }
@@ -109,12 +116,14 @@ export class CalendarStore {
     return [];
   }
   status(userId, year, door, now) {
-    const row = this.db.prepare('SELECT failed, locked_until FROM attempts WHERE user_id = ? AND year = ? AND day = ?').get(userId, year, door.day);
+    const { dateKey, resetAt } = dailyAttemptWindow(now);
+    const row = this.db.prepare('SELECT failed FROM daily_attempts WHERE user_id = ? AND date_key = ?').get(userId, dateKey);
     const identity = digest(puzzleIdentity(door.puzzle));
     const done = this.db.prepare('SELECT identity FROM solved WHERE user_id = ? AND year = ? AND day = ?').get(userId, year, door.day)?.identity === identity;
-    const lockedUntil = !done && row?.locked_until > now ? row.locked_until : 0;
-    const failed = row?.locked_until && row.locked_until <= now ? 0 : row?.failed || 0;
-    return { day: door.day, solved: done, remainingAttempts: done ? MAX_ATTEMPTS : lockedUntil ? 0 : MAX_ATTEMPTS - failed,
+    const failed = Math.min(MAX_ATTEMPTS, row?.failed || 0);
+    const lockedUntil = !done && failed >= MAX_ATTEMPTS ? resetAt : 0;
+    return { day: door.day, solved: done, remainingAttempts: MAX_ATTEMPTS - failed,
+      maxAttempts: MAX_ATTEMPTS, attemptScope: 'account-day', resetAt,
       lockedUntil, serverNow: now, ...(done ? { fragment: door.puzzle.type === 'number' ? door.puzzle.fragment : normalizePuzzleAnswer(door.puzzle.answer, 'letters') } : {}) };
   }
   answer(userId, year, door, input, now) {
@@ -132,12 +141,10 @@ export class CalendarStore {
         if (correct) {
           this.db.prepare('INSERT INTO solved VALUES (?, ?, ?, ?) ON CONFLICT(user_id, year, day) DO UPDATE SET identity = excluded.identity')
             .run(userId, year, door.day, digest(puzzleIdentity(door.puzzle)));
-          this.db.prepare('DELETE FROM attempts WHERE user_id = ? AND year = ? AND day = ?').run(userId, year, door.day);
         } else {
-          const failed = MAX_ATTEMPTS - current.remainingAttempts + 1;
-          const locked = failed >= MAX_ATTEMPTS ? now + LOCK_MS : 0;
-          this.db.prepare('INSERT INTO attempts VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id, year, day) DO UPDATE SET failed = excluded.failed, locked_until = excluded.locked_until')
-            .run(userId, year, door.day, failed, locked);
+          this.db.prepare(`INSERT INTO daily_attempts (user_id, date_key, failed) VALUES (?, ?, 1)
+            ON CONFLICT(user_id, date_key) DO UPDATE SET failed = daily_attempts.failed + 1
+            WHERE daily_attempts.failed < ?`).run(userId, dailyAttemptWindow(now).dateKey, MAX_ATTEMPTS);
         }
         result = { ...this.status(userId, year, door, now), correct };
       }

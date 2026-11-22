@@ -36,14 +36,22 @@ erhalten. Für eine GitHub-Automatisierung einen separaten, minimal berechtigten
 Cloudflare-Token als Actions-Secret verwenden; niemals das persönliche
 Wrangler-OAuth-Token aus dem lokalen Anmeldespeicher übernehmen.
 
+Für reine Programmänderungen `node tools/deploy-cloudflare.mjs --require-discord --code-only`
+verwenden: Schema-Migrationen und Worker werden aktualisiert, die bestehende private
+Kalenderkonfiguration und Teilnehmerfortschritte werden nicht neu geschrieben.
+
 Datumsfreigaben erfolgen automatisch anhand der Berliner Serverzeit, ohne tägliche
 Neuveröffentlichung. `releaseMonth: 11` ist der ausdrücklich genehmigte November-Test;
 `12` oder kein Feld aktiviert Dezember. Der Benutzereditor bleibt an das private
 GitHub-Repository gebunden. Ohne eingerichteten Deployment-Workflow werden seine
 Git-Änderungen erst nach erneutem Deployment auf Cloudflare wirksam.
 
-Zehn Fehlversuche sperren ein Konto/Tag/Jahr für 15 Minuten. D1-Transaktionen
-erzwingen das auch bei parallelen Anfragen. Cookie-Laufzeit: bis zu 30 Tage,
+Fünf Fehlversuche insgesamt pro Konto und Berliner Kalendertag sperren weitere
+Codeeingaben für alle Türchen bis 00:00 Uhr Berlin. Richtige Antworten verbrauchen
+nichts und füllen keine Versuche auf. D1-Transaktionen erzwingen die Grenze auch
+bei parallelen Eingaben über unterschiedliche Türchen. `daily_attempts` speichert
+nur Konto, Berliner Datum und Fehleranzahl. Frühere Tageszähler und abgelöste
+türchenbezogene Zähler werden regelmäßig entfernt. Cookie-Laufzeit: bis zu 30 Tage,
 Secure/HttpOnly/SameSite=Lax. Discord-Klartexttokens und Profilfelder werden nicht
 gespeichert; Sitzungen enthalten ausschließlich Hashes. Kontolöschung erfolgt
 atomar mit zugehörigen Öffnungen, Lösungen, Versuchen und Sitzungen.

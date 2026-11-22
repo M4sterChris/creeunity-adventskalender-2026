@@ -8,7 +8,7 @@ Stand: 19. November 2026. Interne Arbeitsunterlage für den Kalender. Kalenderse
 - Von Discord wird dauerhaft ausschließlich die ID übernommen. Profilnamen, Profilbilder, E-Mail-Adressen, Nachrichten und Serverlisten werden nicht gespeichert. Eine frühere lokale Namensspalte wird entfernt.
 - Die Anmeldung bleibt bis zu 30 Tage über ein technisch notwendiges Cookie bestehen. Darin steht nur ein zufälliger Sitzungsschlüssel, kein Fortschritt. Der Server speichert seinen Hash und das Ablaufdatum.
 - Automatische Löschung der aktiven Teilnehmerdaten am 1. Februar 2027 ab 00:00 Uhr Berliner Zeit. Sitzungen werden auf dieses Datum begrenzt.
-- Zweck der gespeicherten Kalenderdaten: geräteübergreifend geöffnete Türchen, eigener Lösungsstand und Satzteile sowie zehn Fehlversuche pro Türchen mit anschließender 15-Minuten-Pause. Für Öffnungen werden nur Konto-Zuordnung, Kalenderjahr und Türchennummer gespeichert, keine Besuchszeitpunkte. Kein Tracking, kein Teilnehmerverzeichnis und keine Weiterverwendung für Werbung.
+- Zweck der gespeicherten Kalenderdaten: geräteübergreifend geöffnete Türchen, eigener Lösungsstand und Satzteile sowie fünf Fehlversuche insgesamt pro Konto und Berliner Kalendertag. Der Tageszähler enthält Konto-Zuordnung, Berliner Datum und Fehleranzahl; vergangene Tageszähler werden bei der regelmäßigen Bereinigung entfernt. Richtige Antworten verbrauchen nichts und füllen das Budget nicht auf. Nach fünf Fehlern sind weitere Codeeingaben bis 00:00 Uhr Berliner Zeit gesperrt. Für Öffnungen werden nur Konto-Zuordnung, Kalenderjahr und Türchennummer gespeichert, keine Besuchszeitpunkte. Kein Tracking, kein Teilnehmerverzeichnis und keine Weiterverwendung für Werbung.
 
 ## Technisch vorhanden
 
