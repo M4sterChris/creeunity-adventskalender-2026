@@ -543,8 +543,6 @@ function initialize() {
       if (url) link.href = url;
       else link.removeAttribute('href');
     }
-    $('calendar-year').textContent = state.config.year;
-    $('calendar-month').textContent = releaseMonthName();
     $('release-help').textContent = `Ab dem 1. ${releaseMonthName()}, nach der täglichen Freigabe.`;
     $('release-info-title').textContent = state.config.releaseMonth === 11 ? 'Öffentlicher November-Test' : 'Ein Dezember voller CreeUnity';
     $('release-info').textContent = `Jedes Türchen erscheint frühestens am jeweiligen ${releaseMonthName()}tag nach Berliner Zeit. Frühere Türchen bleiben erreichbar.`;

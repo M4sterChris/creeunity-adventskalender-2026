@@ -261,6 +261,18 @@ html[data-theme=dark] .twitch-link{border-color:#48ad9e55}
 .preview-banner #reset-preview{margin-left:0}
 .preview-control>a{display:inline-block;margin:12px 0 0 24px;font-weight:600}
 
+/* Originales Kalenderlogo: nur der sichtbare Ausschnitt wird begrenzt.
+   Die PNG-Pixel bleiben unverändert; der leere untere Bildbereich nimmt keinen Platz ein. */
+.site-header{gap:24px;padding-top:14px;padding-bottom:14px}
+.site-header .calendar-logo-title{flex:0 1 340px;min-width:0;width:340px;margin:0;padding:8px;font-size:1rem;line-height:0;letter-spacing:0}
+.site-header .brand-calendar-logo{display:block;width:100%;min-width:0;line-height:0}
+.calendar-logo-viewport{display:block;position:relative;overflow:hidden;aspect-ratio:1066/267}
+.calendar-logo-viewport .calendar-logo{display:block;position:absolute;width:101.313321%;max-width:none;height:auto;left:-.375235%;top:-4.868914%}
+html[data-theme=light] .site-header .calendar-logo-title{background:#10251b;border-radius:12px}
+.calendar-logo-title .calendar-logo{filter:none}
+.site-header+main{padding-top:18px}
+@media(max-width:480px){.site-header{gap:10px;padding-top:12px;padding-bottom:12px}.site-header .calendar-logo-title{flex:1 1 230px;width:230px;max-width:230px;padding:4px}.site-header nav{max-width:none}}
+
 /* Tagesrätsel: geöffnet und gelöst bleiben zwei getrennte Zustände. */
 .participant-access{max-width:1206px;margin:24px auto 0;padding:18px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;background:var(--cream)}
 .participant-access[hidden]{display:none}.participant-access p{flex:1 1 280px;margin:0;line-height:1.7;font-size:14px;color:var(--muted)}
