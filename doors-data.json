@@ -10,11 +10,16 @@
   "doors": [
     {
       "day": 1,
-      "title": "Türchen 1 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Seltsame Funkgeräusche",
+      "image": "./assets/released/2026/day-01-34f22ee337c7ef28.png",
+      "alt": "Rätselgrafik zu Seltsame Funkgeräusche",
       "text": "",
-      "released": false
+      "released": true,
+      "audio": "./assets/released/2026/day-01-audio-510b473214b9bbc5.mp3",
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 2,
