@@ -23,11 +23,15 @@
     },
     {
       "day": 2,
-      "title": "Türchen 2 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Weihnachtliche Packstation",
+      "image": "./assets/released/2026/day-02-16e3f40657784172.png",
+      "alt": "Rätselgrafik zu Weihnachtliche Packstation",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 3,
