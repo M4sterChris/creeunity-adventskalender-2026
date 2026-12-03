@@ -35,11 +35,15 @@
     },
     {
       "day": 3,
-      "title": "Türchen 3 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Tresor für das Keksrezept",
+      "image": "./assets/released/2026/day-03-a329d3f581a56d2e.png",
+      "alt": "Rätselgrafik zu Tresor für das Keksrezept",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 4,
