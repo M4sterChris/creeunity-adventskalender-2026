@@ -47,11 +47,15 @@
     },
     {
       "day": 4,
-      "title": "Türchen 4 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Mikrochip Chaos",
+      "image": "./assets/released/2026/day-04-5522c2614242c468.png",
+      "alt": "Rätselgrafik zu Mikrochip Chaos",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 5,
