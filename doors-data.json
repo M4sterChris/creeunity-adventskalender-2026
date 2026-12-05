@@ -59,11 +59,15 @@
     },
     {
       "day": 5,
-      "title": "Türchen 5 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "LAN-Party",
+      "image": "./assets/released/2026/day-05-fbdff81deb7bdb69.png",
+      "alt": "Rätselgrafik zu LAN-Party",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 6,
