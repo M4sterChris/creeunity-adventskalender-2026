@@ -83,11 +83,16 @@
     },
     {
       "day": 7,
-      "title": "Türchen 7 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Funkfolge aus der Werkstatt",
+      "image": "./assets/released/2026/day-07-c733315afc9ad032.png",
+      "alt": "Rätselgrafik zu Funkfolge aus der Werkstatt",
       "text": "",
-      "released": false
+      "released": true,
+      "audio": "./assets/released/2026/day-07-audio-31db73fd7b712055.mp3",
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 8,
