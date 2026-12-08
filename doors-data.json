@@ -96,11 +96,15 @@
     },
     {
       "day": 8,
-      "title": "Türchen 8 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Lichterschablonen der Lichterketten",
+      "image": "./assets/released/2026/day-08-7c5b30f7af09faca.png",
+      "alt": "Rätselgrafik zu Lichterschablonen der Lichterketten",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 9,
