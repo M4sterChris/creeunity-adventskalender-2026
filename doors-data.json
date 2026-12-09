@@ -108,11 +108,15 @@
     },
     {
       "day": 9,
-      "title": "Türchen 9 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Der verschlüsselte Wunschzettel",
+      "image": "./assets/released/2026/day-09-a8008721d2137668.png",
+      "alt": "Rätselgrafik zu Der verschlüsselte Wunschzettel",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 10,
