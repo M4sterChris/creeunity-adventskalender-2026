@@ -120,11 +120,15 @@
     },
     {
       "day": 10,
-      "title": "Türchen 10 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Kabelsalat in der Weihnachtswerkstatt",
+      "image": "./assets/released/2026/day-10-e684c185587f1279.png",
+      "alt": "Rätselgrafik zu Kabelsalat in der Weihnachtswerkstatt",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 11,
