@@ -132,11 +132,15 @@
     },
     {
       "day": 11,
-      "title": "Türchen 11 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "In der Spielzeugherstellung",
+      "image": "./assets/released/2026/day-11-a820bc04f43720eb.png",
+      "alt": "Rätselgrafik zu In der Spielzeugherstellung",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 12,
