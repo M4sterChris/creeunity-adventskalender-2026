@@ -144,11 +144,15 @@
     },
     {
       "day": 12,
-      "title": "Türchen 12 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Vier Freunde für alle Fälle",
+      "image": "./assets/released/2026/day-12-f51b9abbd4ea1b18.png",
+      "alt": "Rätselgrafik zu Vier Freunde für alle Fälle",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 13,
