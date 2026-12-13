@@ -156,11 +156,15 @@
     },
     {
       "day": 13,
-      "title": "Türchen 13 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Stream #2",
+      "image": "./assets/released/2026/day-13-dc4ae2714259eeca.png",
+      "alt": "Rätselgrafik zu Stream #2",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 14,
