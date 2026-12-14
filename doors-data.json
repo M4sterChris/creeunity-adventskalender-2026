@@ -168,11 +168,16 @@
     },
     {
       "day": 14,
-      "title": "Türchen 14 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Echo Echo Echo...",
+      "image": "./assets/released/2026/day-14-b1726ab4058b27b1.png",
+      "alt": "Rätselgrafik zu Echo Echo Echo...",
       "text": "",
-      "released": false
+      "released": true,
+      "audio": "./assets/released/2026/day-14-audio-5fed5b2f500ad553.mp3",
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 15,
