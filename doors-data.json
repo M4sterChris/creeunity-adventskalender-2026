@@ -193,11 +193,15 @@
     },
     {
       "day": 16,
-      "title": "Türchen 16 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Der beschädigte Speicherchip",
+      "image": "./assets/released/2026/day-16-82991a757a03bf80.png",
+      "alt": "Rätselgrafik zu Der beschädigte Speicherchip",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 17,
