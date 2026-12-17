@@ -205,11 +205,15 @@
     },
     {
       "day": 17,
-      "title": "Türchen 17 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Spuren im Schnee",
+      "image": "./assets/released/2026/day-17-0348632b4d4dd173.png",
+      "alt": "Rätselgrafik zu Spuren im Schnee",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 18,
