@@ -217,11 +217,15 @@
     },
     {
       "day": 18,
-      "title": "Türchen 18 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Wenn Tee zu Eis wird",
+      "image": "./assets/released/2026/day-18-efed3581ba627f52.png",
+      "alt": "Rätselgrafik zu Wenn Tee zu Eis wird",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 19,
