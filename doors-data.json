@@ -229,11 +229,15 @@
     },
     {
       "day": 19,
-      "title": "Türchen 19 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Schlecht dokumentierte Übergabe",
+      "image": "./assets/released/2026/day-19-6f528bfe4c05049f.png",
+      "alt": "Rätselgrafik zu Schlecht dokumentierte Übergabe",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 20,
