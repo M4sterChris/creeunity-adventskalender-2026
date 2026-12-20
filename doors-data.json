@@ -241,11 +241,15 @@
     },
     {
       "day": 20,
-      "title": "Türchen 20 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Stream #3",
+      "image": "./assets/released/2026/day-20-3e79144a36a16762.png",
+      "alt": "Rätselgrafik zu Stream #3",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 21,
