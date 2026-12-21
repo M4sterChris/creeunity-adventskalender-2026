@@ -253,11 +253,16 @@
     },
     {
       "day": 21,
-      "title": "Türchen 21 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Mysteriöses Klangschloss",
+      "image": "./assets/released/2026/day-21-65a9901406be1812.png",
+      "alt": "Rätselgrafik zu Mysteriöses Klangschloss",
       "text": "",
-      "released": false
+      "released": true,
+      "audio": "./assets/released/2026/day-21-audio-57bcc09c736b33e0.mp3",
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     },
     {
       "day": 22,
