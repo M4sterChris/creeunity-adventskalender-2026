@@ -290,11 +290,15 @@
     },
     {
       "day": 24,
-      "title": "Türchen 24 – Noch ein bisschen Vorfreude",
-      "image": "./assets/placeholder.svg",
-      "alt": "Die Überraschung ist noch nicht veröffentlicht.",
+      "title": "Fröhliche Weihnachten!",
+      "image": "./assets/released/2026/day-24-cb95329da50cebde.png",
+      "alt": "Rätselgrafik zu Fröhliche Weihnachten!",
       "text": "",
-      "released": false
+      "released": true,
+      "puzzle": {
+        "type": "number",
+        "serverOnly": true
+      }
     }
   ]
 }
